@@ -1,192 +1,369 @@
+import { useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import Paper from "@mui/material/Paper";
-import type { SxProps, Theme } from "@mui/material/styles";
-import { tokens } from "../theme/theme";
-import { services } from "../content/siteContent";
-import useReveal from "../hooks/useReveal";
-
-const serviceIconSx: SxProps<Theme> = {
-  width: 46,
-  height: 46,
-  borderRadius: 3,
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  fontSize: 22,
-  background: (theme) =>
-    theme.palette.mode === "dark"
-      ? "linear-gradient(135deg, #7c5cff, #22d3ee)"
-      : "linear-gradient(135deg, #5b3df5, #0891b2)",
-  color: "#fff",
-  mb: 2.4,
-  flexShrink: 0,
-  boxShadow: (theme) =>
-    theme.palette.mode === "dark"
-      ? "0 10px 26px -12px rgba(124,92,255,.75)"
-      : "0 10px 26px -12px rgba(91,61,245,.6)",
-};
-
-const serviceCardSx: SxProps<Theme> = {
-  p: 3.6,
-  height: "100%",
-  borderRadius: 3,
-  border: "1px solid",
-  borderColor: "divider",
-  backgroundColor: (theme) =>
-    theme.palette.mode === "dark" ? "rgba(255,255,255,.04)" : "#ffffff",
-  position: "relative",
-  overflow: "hidden",
-  transition:
-    "transform .3s ease, box-shadow .3s ease, border-color .3s ease",
-  "&::before": {
-    content: '""',
-    position: "absolute",
-    inset: 0,
-    borderRadius: "inherit",
-    padding: "1px",
-    background: (theme) =>
-      theme.palette.mode === "dark"
-        ? "linear-gradient(135deg, rgba(124,92,255,.45), rgba(34,211,238,.28) 45%, transparent 75%)"
-        : "linear-gradient(135deg, rgba(91,61,245,.35), rgba(8,145,178,.22) 45%, transparent 75%)",
-    WebkitMask:
-      "linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)",
-    WebkitMaskComposite: "xor",
-    maskComposite: "exclude",
-    pointerEvents: "none",
-    opacity: 0,
-    transition: "opacity .3s ease",
-  },
-  "&:hover": {
-    transform: "translateY(-5px)",
-    boxShadow: (theme) =>
-      theme.palette.mode === "dark"
-        ? "0 24px 60px -30px rgba(124,92,255,.7), 0 14px 40px -22px rgba(34,211,238,.4)"
-        : "0 24px 60px -30px rgba(91,61,245,.45), 0 14px 40px -22px rgba(8,145,178,.28)",
-    "&::before": { opacity: 1 },
-  },
-};
-
-interface ServiceCardProps {
-  icon: string;
-  title: string;
-  description: string;
-  delay: number;
-}
-
-const ServiceCard = ({ icon, title, description, delay }: ServiceCardProps) => {
-  const { ref, style } = useReveal<HTMLDivElement>({
-    delay,
-    threshold: 0.08,
-  });
-  return (
-    <Paper ref={ref} style={style} role="article" elevation={0} sx={serviceCardSx}>
-      <Box sx={serviceIconSx} aria-hidden="true">
-        {icon}
-      </Box>
-      <Typography
-        variant="h3"
-        component="h3"
-        sx={{
-          fontSize: { xs: 19.5, md: 20.5 },
-          fontWeight: 800,
-          mb: 1.2,
-          lineHeight: 1.2,
-          letterSpacing: "-.015em",
-        }}
-      >
-        {title}
-      </Typography>
-      <Typography
-        variant="body2"
-        sx={{ fontSize: 15.5, lineHeight: 1.65, color: "text.secondary" }}
-      >
-        {description}
-      </Typography>
-    </Paper>
-  );
-};
+import Button from "@mui/material/Button";
+import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
+import { designTokens } from "../theme/theme";
+import { services, serviceToFormOption } from "../content/siteContent";
 
 const Services = () => {
-  const headReveal = useReveal<HTMLDivElement>({ threshold: 0.06 });
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+
+  const displayIdx = hoverIdx ?? selectedIdx;
+  const selectedService = services[displayIdx];
+
+  const handleAskAboutService = (serviceName: string) => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const existingServices = urlParams.getAll('service');
+    
+    // Map service title to form option
+    const formOption = serviceToFormOption[serviceName];
+    if (!formOption) return;
+    
+    console.log('Service clicked:', serviceName);
+    console.log('Form option:', formOption);
+    console.log('Existing services in URL:', existingServices);
+    
+    // Add the service if not already in the list
+    if (!existingServices.includes(formOption)) {
+      urlParams.append('service', formOption);
+    }
+    
+    // Update URL without page reload
+    const newUrl = `${window.location.pathname}?${urlParams.toString()}#contact`;
+    console.log('New URL:', newUrl);
+    window.history.pushState({}, '', newUrl);
+    
+    // Scroll to contact section
+    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const tickIcon = (
+    <Box
+      component="svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      sx={{ width: 20, height: 20, flexShrink: 0, mt: 0.2 }}
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </Box>
+  );
 
   return (
     <Box
       component="section"
-      id={services.id}
+      id="services"
       sx={{
-        paddingTop: `${tokens.design.sectionPadding}px`,
-        paddingBottom: `${tokens.design.sectionPadding}px`,
+        paddingTop: { xs: 8, md: 12 },
+        paddingBottom: { xs: 8, md: 12 },
         backgroundColor: "background.paper",
-        borderTop: "1px solid",
-        borderBottom: "1px solid",
-        borderColor: "divider",
-        position: "relative",
-        overflow: "hidden",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          inset: -1,
-          pointerEvents: "none",
-          background: (theme) =>
-            theme.palette.mode === "dark"
-              ? "radial-gradient(60% 50% at 50% 0%, rgba(124,92,255,.12) 0%, transparent 70%), radial-gradient(50% 50% at 80% 100%, rgba(34,211,238,.10) 0%, transparent 70%)"
-              : "radial-gradient(60% 50% at 50% 0%, rgba(91,61,245,.08) 0%, transparent 70%), radial-gradient(50% 50% at 80% 100%, rgba(8,145,178,.07) 0%, transparent 70%)",
-        },
       }}
     >
       <Container
         maxWidth={false}
         sx={{
-          maxWidth: tokens.design.maxWidth,
-          paddingLeft: `${tokens.design.sidePadding}px`,
-          paddingRight: `${tokens.design.sidePadding}px`,
-          position: "relative",
+          maxWidth: designTokens.maxWidth + designTokens.sidePadding * 2,
+          paddingLeft: `${designTokens.sidePadding}px`,
+          paddingRight: `${designTokens.sidePadding}px`,
         }}
       >
-        <Box
-          ref={headReveal.ref}
-          style={headReveal.style}
-          sx={{ mb: { xs: 6, md: 7.5 }, maxWidth: "64ch" }}
+        <Typography variant="h2" sx={{ mb: 2 }}>
+          Everything your business needs from Microsoft 365, and the data inside it
+        </Typography>
+        <Typography
+          variant="body1"
+          sx={{ fontSize: 17, color: "text.secondary", maxWidth: "66ch", mb: 2 }}
         >
-          <Typography
-            variant="overline"
-            sx={{
-              display: "inline-block",
-              mb: 1.6,
-            }}
-          >
-            {services.tag}
-          </Typography>
-          <Typography variant="h2" component="h2" sx={{ mb: 2 }}>
-            {services.h2}
-          </Typography>
-          <Typography variant="body2" sx={{ fontSize: 17, lineHeight: 1.65 }}>
-            {services.sub}
-          </Typography>
-        </Box>
+          Pick a single project or hand us the whole stack. Every engagement starts with a clear scope and a fixed quote.
+        </Typography>
+        <Typography variant="caption" sx={{ color: "text.secondary", fontSize: 14 }}>
+          Select a service to see what’s included.
+        </Typography>
 
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              sm: "repeat(2,1fr)",
-              md: "repeat(3,1fr)",
-            },
-            gap: { xs: 2.2, sm: 2.6, md: 3 },
+            gridTemplateColumns: { xs: "1fr", md: "minmax(0, .9fr) minmax(0, 1.25fr)" },
+            gap: 3,
+            mt: 3,
+            alignItems: "start",
           }}
         >
-          {services.cards.map((card, i) => (
-            <ServiceCard
-              key={card.title}
-              icon={card.icon}
-              title={card.title}
-              description={card.description}
-              delay={Math.min(i * 65, 390)}
-            />
-          ))}
+          <Box
+            sx={{ display: "grid", gap: 1.25 }}
+            role="tablist"
+            aria-orientation="vertical"
+            onMouseLeave={() => setHoverIdx(null)}
+          >
+            {services.map((svc, idx) => (
+              <Box
+                key={svc.t}
+                component="button"
+                role="tab"
+                id={`svc-${idx}`}
+                aria-controls="svc-panel"
+                aria-selected={selectedIdx === idx}
+                tabIndex={selectedIdx === idx ? 0 : -1}
+                onMouseEnter={() => setHoverIdx(idx)}
+                onFocus={() => setHoverIdx(idx)}
+                onBlur={() => setHoverIdx((current) => (current === idx ? null : current))}
+                onClick={() => setSelectedIdx(idx)}
+                sx={{
+                  all: "unset",
+                  boxSizing: "border-box",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.75,
+                  width: "100%",
+                  minHeight: 68,
+                  padding: "12px 16px",
+                  borderRadius: "14px",
+                  border: "1px solid",
+                  borderColor: displayIdx === idx ? svc.c : "divider",
+                  cursor: "pointer",
+                  fontFamily: '"Plus Jakarta Sans", sans-serif',
+                  fontWeight: 700,
+                  fontSize: 16.5,
+                  color: "text.primary",
+                  transition: "border-color .2s, background .2s",
+                  backgroundColor: (theme) =>
+                    displayIdx === idx
+                      ? `color-mix(in srgb, ${svc.c} 16%, ${theme.palette.background.default})`
+                      : theme.palette.background.default,
+                  "&:hover": {
+                    borderColor: (theme) => `color-mix(in srgb, ${svc.c} 60%, ${theme.palette.divider})`,
+                  },
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 2.5,
+                    flexShrink: 0,
+                    backgroundColor: `color-mix(in srgb, ${svc.c} 16%, transparent)`,
+                    color: svc.c,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  <Box
+                    component="svg"
+                    viewBox="0 0 40 40"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    sx={{ width: 24, height: 24 }}
+                  >
+                    {idx === 0 && (
+                      <g>
+                        <rect x="10" y="10" width="9" height="9" />
+                        <rect x="21" y="10" width="9" height="9" />
+                        <rect x="10" y="21" width="9" height="9" />
+                        <rect x="21" y="21" width="9" height="9" />
+                      </g>
+                    )}
+                    {idx === 1 && (
+                      <g>
+                        <circle cx="20" cy="15" r="5" />
+                        <path d="M11 30c1.5-5 5-7 9-7s7.5 2 9 7" />
+                      </g>
+                    )}
+                    {idx === 2 && (
+                      <path d="M24 11a6 6 0 0 0-7 8l-7 7 4 4 7-7a6 6 0 0 0 8-7l-3 3-1-1-1-3z" />
+                    )}
+                    {idx === 3 && <path d="M11 29V20M18 29V14M25 29V18M32 29V10" />}
+                    {idx === 4 && (
+                      <g>
+                        <circle cx="12" cy="20" r="3" />
+                        <circle cx="28" cy="12" r="3" />
+                        <circle cx="28" cy="28" r="3" />
+                        <path d="M15 19l10-6M15 21l10 6" />
+                      </g>
+                    )}
+                    {idx === 5 && (
+                      <g>
+                        <ellipse cx="20" cy="12" rx="9" ry="3.5" />
+                        <path d="M11 12v16c0 2 4 3.5 9 3.5s9-1.5 9-3.5V12M11 20c0 2 4 3.5 9 3.5s9-1.5 9-3.5" />
+                      </g>
+                    )}
+                    {idx === 6 && (
+                      <g>
+                        <path d="M13 27a6 6 0 0 1 1-12 8 8 0 0 1 15 2 5 5 0 0 1-1 10z" />
+                        <path d="M20 30v-9M16.5 24.5L20 21l3.5 3.5" />
+                      </g>
+                    )}
+                  </Box>
+                </Box>
+                <Box component="span">{svc.t}</Box>
+                <KeyboardArrowRightIcon
+                  sx={{
+                    ml: "auto",
+                    color: displayIdx === idx ? svc.c : "text.secondary",
+                    transform: displayIdx === idx ? "translateX(3px)" : "none",
+                    transition: "transform .2s, color .2s",
+                  }}
+                />
+              </Box>
+            ))}
+          </Box>
+
+          <Box
+            id="svc-panel"
+            role="tabpanel"
+            aria-labelledby={`svc-${displayIdx}`}
+            key={displayIdx}
+            sx={{
+              position: { md: "sticky" },
+              top: { md: 90 },
+              borderRadius: "22px",
+              border: "1px solid",
+              borderColor: `color-mix(in srgb, ${selectedService.c} 55%, divider)`,
+              backgroundColor: "background.default",
+              backgroundImage: (theme) =>
+                theme.palette.mode === "dark"
+                  ? `radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, ${selectedService.c} 26%, transparent), transparent 60%)`
+                  : `radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, ${selectedService.c} 12%, transparent), transparent 60%)`,
+              padding: { xs: 3, sm: 4, md: 4.75 },
+              boxShadow: (theme) =>
+                `0 30px 70px -35px ${theme.palette.mode === 'dark' ? selectedService.c : 'transparent'}`,
+              transition: "border-color .25s, box-shadow .25s",
+              animation: "fade .25s ease",
+              "@keyframes fade": {
+                from: { opacity: 0, transform: "translateY(6px)" },
+              },
+            }}
+          >
+            <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1.75 }}>
+              <Box
+                sx={{
+                  width: 64,
+                  height: 64,
+                  borderRadius: 3,
+                  backgroundColor: `color-mix(in srgb, ${selectedService.c} 16%, transparent)`,
+                  color: selectedService.c,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Box
+                  component="svg"
+                  viewBox="0 0 40 40"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  sx={{ width: 36, height: 36 }}
+                >
+                  {displayIdx === 0 && (
+                    <g>
+                      <rect x="10" y="10" width="9" height="9" />
+                      <rect x="21" y="10" width="9" height="9" />
+                      <rect x="10" y="21" width="9" height="9" />
+                      <rect x="21" y="21" width="9" height="9" />
+                    </g>
+                  )}
+                  {displayIdx === 1 && (
+                    <g>
+                      <circle cx="20" cy="15" r="5" />
+                      <path d="M11 30c1.5-5 5-7 9-7s7.5 2 9 7" />
+                    </g>
+                  )}
+                  {displayIdx === 2 && (
+                    <path d="M24 11a6 6 0 0 0-7 8l-7 7 4 4 7-7a6 6 0 0 0 8-7l-3 3-1-1-1-3z" />
+                  )}
+                  {displayIdx === 3 && <path d="M11 29V20M18 29V14M25 29V18M32 29V10" />}
+                  {displayIdx === 4 && (
+                    <g>
+                      <circle cx="12" cy="20" r="3" />
+                      <circle cx="28" cy="12" r="3" />
+                      <circle cx="28" cy="28" r="3" />
+                      <path d="M15 19l10-6M15 21l10 6" />
+                    </g>
+                  )}
+                  {displayIdx === 5 && (
+                    <g>
+                      <ellipse cx="20" cy="12" rx="9" ry="3.5" />
+                      <path d="M11 12v16c0 2 4 3.5 9 3.5s9-1.5 9-3.5V12M11 20c0 2 4 3.5 9 3.5s9-1.5 9-3.5" />
+                    </g>
+                  )}
+                  {displayIdx === 6 && (
+                    <g>
+                      <path d="M13 27a6 6 0 0 1 1-12 8 8 0 0 1 15 2 5 5 0 0 1-1 10z" />
+                      <path d="M20 30v-9M16.5 24.5L20 21l3.5 3.5" />
+                    </g>
+                  )}
+                </Box>
+              </Box>
+              <Typography variant="h3" sx={{ fontSize: { xs: 22, md: 28 }, mb: 0 }}>
+                {selectedService.t}
+              </Typography>
+            </Box>
+            <Typography variant="body2" sx={{ fontSize: 17, mb: 3 }}>
+              {selectedService.p}
+            </Typography>
+
+            <Box
+              component="ul"
+              sx={{
+                listStyle: "none",
+                p: 0,
+                m: "18px 0 26px",
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(auto-fit, minmax(min(100%, 230px), 1fr))" },
+                gap: 1.25,
+              }}
+            >
+              {selectedService.l.map((item) => (
+                <Box
+                  key={item}
+                  component="li"
+                  sx={{
+                    display: "flex",
+                    gap: 1.25,
+                    alignItems: "flex-start",
+                    padding: "12px 14px",
+                    borderRadius: "12px",
+                    backgroundColor: `color-mix(in srgb, ${selectedService.c} 9%, transparent)`,
+                    fontWeight: 600,
+                    fontSize: 15,
+                  }}
+                >
+                  <Box sx={{ color: selectedService.c }}>{tickIcon}</Box>
+                  <Box component="span">{item}</Box>
+                </Box>
+              ))}
+            </Box>
+
+            <Button
+              variant="contained"
+              color="primary"
+              onClick={() => handleAskAboutService(selectedService.t)}
+              sx={{
+                borderRadius: 999,
+                px: 3.5,
+                minHeight: 52,
+                backgroundColor: selectedService.c,
+                "&:hover": {
+                  backgroundColor: selectedService.c,
+                  filter: "brightness(0.92)",
+                },
+              }}
+            >
+              Ask about this service
+            </Button>
+          </Box>
         </Box>
       </Container>
     </Box>

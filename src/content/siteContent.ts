@@ -1,297 +1,223 @@
 export const businessName = "DataVize";
-export const businessNameFull = "DataVize";
-export const taglineShort = "Business Intelligence · Microsoft 365 · Automation";
+export const businessNameFull = "DataVize IT Consulting";
+export const taglineShort = "Microsoft 365 · Power Platform · Business Intelligence";
 
 export const navbar = {
   links: [
-    { label: "Who we help", href: "#audience" },
+    { label: "About us", href: "about.html" },
     { label: "Services", href: "#services" },
-    { label: "Process", href: "#process" },
-    { label: "Why us", href: "#why" },
   ],
-  ctaButton: "Get a free consult",
-  ctaHref: "#contact",
+  resources: [
+    {
+      label: "Blogs",
+      description: "Microsoft 365 tips and how-tos",
+      href: "#blogs",
+      disabled: true,
+      color: "#8b6cff",
+    },
+    {
+      label: "Tools",
+      description: "Free checklists and calculators",
+      href: "#tools",
+      disabled: true,
+      color: "#2ccbb5",
+    },
+    {
+      label: "Newsletters",
+      description: "Monthly IT and data updates",
+      href: "#newsletters",
+      disabled: true,
+      color: "#f7b733",
+    },
+  ],
+  phone: "(604) 555-0142",
+  phoneHref: "tel:+16045550142",
 };
 
 export const hero = {
-  eyebrow: taglineShort,
-  h1Line1: "Turn your data into decisions",
-  h1Line2Gradient: "and your manual work into automation.",
+  h1: "Your Microsoft 365, set up right and working for your business.",
+  h1Span: "and working for your business.",
   lead:
-    "DataVize designs dashboards, KPI frameworks and Microsoft 365 workflows that give you a clear view of the business and automate the manual work behind it.",
-  primaryButton: "Book a free discovery call",
+    "DataVize onboards, secures and maintains Microsoft 365 for small and mid-size businesses, then turns the data you already have into Power BI dashboards your team actually uses.",
+  primaryButton: "Book a free 30-minute consult",
   primaryHref: "#contact",
-  secondaryButton: "Explore services",
+  secondaryButton: "See our services",
   secondaryHref: "#services",
-  dashboard: {
-    kpiRevenue: "Revenue ₹4.2L",
-    kpiOrders: "Orders 1,284",
-    kpiOnTime: "On time 96%",
-    chartTitle: "Monthly sales",
-    chartHeights: [35, 52, 44, 68, 60, 82, 100],
-    caption: "Sample dashboard",
-  },
 };
+
+// Mapping from service titles to form options
+export const serviceToFormOption: Record<string, string> = {
+  "Microsoft 365 onboarding": "Microsoft 365 setup",
+  "Admin account services": "Admin & accounts",
+  "Maintenance & managed support": "Managed support",
+  "Business Intelligence": "Power BI dashboards",
+  "Power Platform automation": "Automation",
+  "Data engineering & reporting": "Data & reporting",
+  "Cloud migration & helpdesk": "Migration",
+};
+
+export const services = [
+  {
+    t: "Microsoft 365 onboarding",
+    c: "#8b6cff",
+    p: "A clean, secure tenant from day one, whether you are starting fresh or tidying up years of sprawl.",
+    l: [
+      "Tenant, domain and email setup",
+      "Teams, SharePoint and OneDrive structure",
+      "Licence planning to avoid overspend",
+      "Staff training and handover",
+    ],
+  },
+  {
+    t: "Admin account services",
+    c: "#4c9dff",
+    p: "We handle the day-to-day admin so your team doesn't have to.",
+    l: [
+      "User onboarding and offboarding",
+      "Licences, groups and permissions",
+      "MFA, conditional access, password resets",
+      "Shared mailboxes and distribution lists",
+    ],
+  },
+  {
+    t: "Maintenance & managed support",
+    c: "#2ccbb5",
+    p: "Proactive monthly care that keeps systems patched, backed up and secure.",
+    l: [
+      "Helpdesk for staff questions",
+      "Intune device management and updates",
+      "Microsoft Defender and security reviews",
+      "Backup and recovery checks",
+    ],
+  },
+  {
+    t: "Business Intelligence",
+    c: "#f7b733",
+    p: "Power BI dashboards that turn your sales, finance and operations data into clear decisions.",
+    l: [
+      "KPI dashboards and scorecards",
+      "Automated scheduled reports",
+      "Row-level security for teams",
+      "Dashboard training for managers",
+    ],
+  },
+  {
+    t: "Power Platform automation",
+    c: "#e05ce8",
+    p: "Replace manual, repetitive work with flows and simple apps built on tools you already pay for.",
+    l: [
+      "Power Automate approval and notification flows",
+      "Power Apps for forms and field data",
+      "SharePoint lists and Teams integration",
+      "Document and invoice processing",
+    ],
+  },
+  {
+    t: "Data engineering & reporting",
+    c: "#ff7a59",
+    p: "Get your data out of scattered spreadsheets and into one reliable source of truth.",
+    l: [
+      "Excel and reporting modernization",
+      "Data pipelines from accounting, CRM and ERP",
+      "Microsoft Fabric and Azure SQL",
+      "Data cleansing and modelling",
+    ],
+  },
+  {
+    t: "Cloud migration & helpdesk",
+    c: "#34d399",
+    p: "Move to Microsoft 365 with zero lost email and minimal downtime.",
+    l: [
+      "Google Workspace to Microsoft 365",
+      "On-premise file server to SharePoint",
+      "Email, calendar and contact migration",
+      "Post-migration helpdesk for staff",
+    ],
+  },
+];
 
 export const whoWeHelp = {
-  id: "audience",
-  tag: "Who we help",
-  h2: "Built for teams that run on operations data",
-  sub: "We work best with organizations that have plenty of data but struggle to see it clearly.",
+  id: "who",
+  h2: "Built for growing teams without a full-time IT department",
   cards: [
     {
-      icon: "🏭",
-      title: "Distribution & Supply Chain",
+      size: "Small businesses · 1–50 staff",
+      title: "Your outsourced IT team",
       description:
-        "Warehouses, wholesalers and distributors tracking throughput, fill rates, inventory and fulfilment performance.",
+        "You want email, files and devices that just work, without paying for a full-time hire.",
+      points: [
+        "Fast Microsoft 365 setup or clean-up",
+        "Predictable monthly support plan",
+        "Secure file sharing and remote access for staff",
+      ],
     },
     {
-      icon: "🛠",
-      title: "Manufacturing & Industrial",
+      size: "Mid-size companies · 50–500 staff",
+      title: "Extra hands for your IT and data teams",
       description:
-        "Plants and suppliers needing production, quality and cost visibility across sites and shifts.",
-    },
-    {
-      icon: "🛒",
-      title: "Retail & E-commerce",
-      description:
-        "Merchandising, sales and customer analytics that connect the storefront to the stockroom.",
-    },
-    {
-      icon: "📈",
-      title: "Operations & Finance Leaders",
-      description:
-        "Directors, VPs and controllers who need one trusted version of the numbers for planning and reporting.",
-    },
-    {
-      icon: "🚀",
-      title: "Small & Growing Businesses",
-      description:
-        "Owner-led teams still running on email, paper and spreadsheets that want to go digital, automate routine work and scale without adding headcount.",
-    },
-    {
-      icon: "🧩",
-      title: "IT & Data Teams",
-      description:
-        "Teams that need extra capacity, dashboard performance tuning or ERP data modelling expertise.",
-    },
-  ],
-};
-
-export const services = {
-  id: "services",
-  tag: "Services",
-  h2: "Analytics that your team actually uses",
-  sub: "Pick a single engagement or let us handle the full journey.",
-  cards: [
-    {
-      icon: "📊",
-      title: "Dashboard Design & Development",
-      description:
-        "Custom Tableau and BI dashboards with clean UX, fast load times and layouts designed around how your people make decisions.",
-    },
-    {
-      icon: "🎯",
-      title: "KPI Frameworks & Strategy",
-      description:
-        "We define the metrics that matter, align stakeholders on definitions and build a scorecard leadership can trust.",
-    },
-    {
-      icon: "🔌",
-      title: "Data Integration & ERP Reporting",
-      description:
-        "Connect ERP, WMS and spreadsheet sources into a reliable reporting layer, including Infor, SAP and other systems.",
-    },
-    {
-      icon: "⚙️",
-      title: "Reporting Automation",
-      description:
-        "Replace manual weekly reports with scheduled, error-free refreshes so your team spends time on analysis, not assembly.",
-    },
-    {
-      icon: "⚡",
-      title: "Dashboard Performance Audits",
-      description:
-        "Slow workbook? We diagnose extracts, calculations and data models, then optimize for speed and scalability.",
-    },
-    {
-      icon: "🎓",
-      title: "Training & Enablement",
-      description:
-        "Hands-on workshops so your team can explore, maintain and extend dashboards on their own.",
-    },
-  ],
-};
-
-export const m365Section = {
-  tag: "Digital transformation for small business",
-  h2: "Microsoft 365, set up properly and put to work",
-  sub:
-    "Most small businesses already pay for Microsoft 365 but use a fraction of it. We configure the tools, build the workflows and train your team so manual processes become automatic.",
-  cards: [
-    {
-      icon: "💬",
-      title: "Microsoft 365 & Teams Setup",
-      description:
-        "Tenant configuration, user and security setup, and Teams channels organized around how your business actually works, so communication and files live in one place.",
-    },
-    {
-      icon: "🗂",
-      title: "SharePoint Lists & Microsoft Forms",
-      description:
-        "Replace spreadsheets and paper with structured lists, intake forms, request trackers and document libraries that are searchable, shareable and always current.",
-    },
-    {
-      icon: "🔄",
-      title: "Process Automation with Power Automate",
-      description:
-        "Approvals, notifications, onboarding, order and request routing, and report distribution that run automatically, with fewer errors and no more chasing people.",
+        "You have systems in place but need specialists for migrations, governance and reporting.",
+      points: [
+        "Tenant governance, Intune and security baselines",
+        "Power Platform automation across departments",
+        "Data models and Power BI reporting at scale",
+      ],
     },
   ],
 };
 
 export const process = {
   id: "process",
-  tag: "How we work",
-  h2: "A clear process, no surprises",
-  sub: "",
+  h2: "How an engagement works",
   steps: [
     {
       title: "Discover",
       description:
-        "We learn your operations, stakeholders, data sources and the decisions you need to support.",
+        "A free consult and a review of your current tenant, licences, devices and data sources.",
     },
     {
-      title: "Design",
+      title: "Plan",
       description:
-        "Wireframes and KPI definitions are agreed upfront, so you see the destination before we build.",
+        "A written plan with priorities, timeline and a fixed price. No surprises on the invoice.",
     },
     {
       title: "Build",
       description:
-        "Iterative development with regular reviews, tested against your real data.",
+        "We set up, migrate or automate with minimal disruption, and train your staff as we go.",
     },
     {
-      title: "Deliver & Support",
+      title: "Support",
       description:
-        "Documentation, training and ongoing support so the solution keeps delivering value.",
+        "Ongoing maintenance, helpdesk and reporting improvements on a monthly plan.",
     },
   ],
-};
-
-export const whyUs = {
-  id: "why",
-  tag: "Why DataVize",
-  h2: "Practical analytics from people who know operations",
-  sub: "",
-  cards: [
-    {
-      title: "Operations-first thinking",
-      description:
-        "We design for the warehouse manager and the director alike, so every view answers a real question and drives a real action.",
-    },
-    {
-      title: "Design that earns adoption",
-      description:
-        "Polished, intuitive interfaces mean people open the dashboard daily instead of going back to spreadsheets.",
-    },
-    {
-      title: "Performance and trust",
-      description:
-        "Fast, validated, well-documented reporting built on clean data models you can rely on.",
-    },
-    {
-      title: "Flexible engagements",
-      description:
-        "Fixed-scope projects, retainers or short audits, whichever fits your budget and timeline.",
-    },
-  ],
-  tools: [
-    "Microsoft 365",
-    "SharePoint",
-    "Power Automate",
-    "Teams",
-    "Microsoft Forms",
-    "Tableau",
-    "Power BI",
-    "SQL",
-    "Excel",
-    "ERP / WMS data",
-    "Figma UI design",
-    "Python",
-  ],
-  toolsLabel: "Tools & platforms we work with",
 };
 
 export const contact = {
   id: "contact",
-  tag: "Let's talk",
-  h2: "Tell us about your data challenge",
-  sub:
-    "Share a few details and we'll respond within one business day to schedule a free 30-minute discovery call.",
-  bullets: [
-    "No obligation, no sales pressure",
-    "Honest advice on the right approach",
-    "Your information stays confidential",
-  ],
-  info: [
-    {
-      icon: "📞",
-      label: "Phone",
-      value: "+1 236 512 1809",
-      href: "tel:+12365121809",
-    },
-    {
-      icon: "💬",
-      label: "WhatsApp",
-      value: "Chat with us",
-      href: "https://wa.me/12365121809",
-    },
-    {
-      icon: "✉️",
-      label: "Email",
-      value: "allenrajiv6@gmail.com",
-      href: "mailto:allenrajiv6@gmail.com",
-    },
-  ],
+  h2: "Book a free consultation",
+  lead:
+    "Tell us a little about your business and what you need. We'll reply within one business day to set up a 30-minute call.",
+  email: "allenrajiv6@gmail.com",
+  phone: "+1 236 512 1809",
+  location: "Vancouver, BC",
   form: {
-    fullNameLabel: "Full name *",
-    workEmailLabel: "Work email *",
-    companyLabel: "Company *",
-    jobTitleLabel: "Job title",
-    phoneLabel: "Phone (optional)",
-    companySizeLabel: "Company size",
-    servicesLabel: "Services of interest",
     servicesOptions: [
-      "Dashboards",
-      "KPI strategy",
-      "Data integration",
+      "Microsoft 365 setup",
+      "Admin & accounts",
+      "Managed support",
+      "Power BI dashboards",
       "Automation",
-      "Performance audit",
-      "Microsoft 365 / Teams setup",
-      "SharePoint & Forms",
-      "Process automation",
-      "Training",
+      "Data & reporting",
+      "Migration",
     ],
-    budgetLabel: "Estimated budget",
-    timelineLabel: "Timeline",
-    messageLabel: "What are you trying to solve?",
-    submitButton: "Send enquiry",
-    successMessage: "Thanks! We'll get back to you soon.",
-    errorMessage: "Something went wrong. Please call +1 236 512 1809.",
   },
 };
 
 export const footer = {
-  copyright: `© @datavize.com. All rights reserved.`,
-  tagline: "Analytics · Microsoft 365 · Automation",
+  copyright: `© 2026 DataVize IT Consulting Vancouver, BC`,
+  tagline: "Microsoft 365 · Power Platform · Power BI · Azure",
 };
 
-export const seo = {
-  title: `${businessName} | Business Intelligence, Dashboards & Microsoft 365`,
-  description:
-    "DataVize designs dashboards, KPI frameworks and Microsoft 365 workflows that give you a clear view of the business and automate the manual work behind it.",
-  phone: "+12365121809",
-  email: "allenrajiv6@gmail.com",
-  url: "",
-};
+// Dummy exports to satisfy build for legacy files
+export const m365Section = { tag: "", h2: "", sub: "", cards: [] as any[] };
+export const whyUs = { id: "", tag: "", h2: "", sub: "", cards: [] as any[], tools: [] as any[], toolsLabel: "" };

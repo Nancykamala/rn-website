@@ -17,30 +17,30 @@ export const designTokens = {
 };
 
 export const darkPalette = {
-  bg: "#07090f",
-  bg2: "#0c1018",
-  card: "rgba(255,255,255,.04)",
-  ink: "#f2f4fa",
-  muted: "#98a2b8",
-  line: "rgba(255,255,255,.09)",
-  a: "#7c5cff",
-  b: "#22d3ee",
-  c: "#34d399",
-  gradient: "linear-gradient(120deg,#7c5cff,#22d3ee)",
+  bg: "#0b0d14",
+  bg2: "#121520",
+  card: "#161a27",
+  ink: "#f1f3f8",
+  muted: "#a4abbe",
+  line: "#262b3d",
+  a: "#7a66ff", // coral
+  b: "#4aa8f0", // blue
+  c: "#3ccf91", // ok
+  gradient: "linear-gradient(90deg,#7a5cff,#3fb2f2)",
   glow: 0.35,
 };
 
 export const lightPalette = {
-  bg: "#f7f8fc",
-  bg2: "#ffffff",
+  bg: "#ffffff",
+  bg2: "#f3f4fa",
   card: "#ffffff",
-  ink: "#0e1424",
-  muted: "#566079",
-  line: "#e2e6f0",
-  a: "#5b3df5",
-  b: "#0891b2",
-  c: "#059669",
-  gradient: "linear-gradient(120deg,#5b3df5,#0891b2)",
+  ink: "#12141d",
+  muted: "#4e5568",
+  line: "#dde0ec",
+  a: "#5b45e6", // coral
+  b: "#1f7ac4", // blue
+  c: "#178a5c", // ok
+  gradient: "linear-gradient(90deg,#5b3df0,#1f8fd0)",
   glow: 0.14,
 };
 
@@ -51,6 +51,8 @@ const buildTheme = (mode: "dark" | "light"): ThemeOptions => {
       mode,
       primary: {
         main: p.a,
+        // @ts-ignore - custom property
+        gradient: p.gradient,
       },
       secondary: {
         main: p.b,
@@ -60,13 +62,15 @@ const buildTheme = (mode: "dark" | "light"): ThemeOptions => {
       },
       background: {
         default: p.bg,
-        paper: p.bg2,
+        paper: p.card,
       },
       text: {
         primary: p.ink,
         secondary: p.muted,
       },
       divider: p.line,
+      // @ts-ignore - custom property
+      glow: p.glow,
     },
     shape: {
       borderRadius: 22,
@@ -85,24 +89,23 @@ const buildTheme = (mode: "dark" | "light"): ThemeOptions => {
         color: p.muted,
       },
       h1: {
-        fontSize: "clamp(36px,5.6vw,64px)",
+        fontSize: "clamp(36px,5.2vw,62px)",
         fontWeight: 800,
-        lineHeight: 1.05,
-        letterSpacing: "-.035em",
+        lineHeight: 1.04,
+        letterSpacing: "-.03em",
         color: p.ink,
       },
       h2: {
-        fontSize: "clamp(27px,4vw,42px)",
+        fontSize: "clamp(28px,3.4vw,40px)",
         fontWeight: 800,
-        lineHeight: 1.12,
+        lineHeight: 1.08,
         letterSpacing: "-.025em",
         color: p.ink,
-        maxWidth: "20ch",
       },
       h3: {
-        fontSize: 22,
+        fontSize: 19,
         fontWeight: 700,
-        lineHeight: 1.2,
+        lineHeight: 1.25,
         letterSpacing: "-.015em",
         color: p.ink,
       },
@@ -180,14 +183,45 @@ const buildTheme = (mode: "dark" | "light"): ThemeOptions => {
       MuiButton: {
         styleOverrides: {
           root: {
-            borderRadius: 9999,
-            paddingTop: 12,
-            paddingBottom: 12,
-            paddingLeft: 22,
-            paddingRight: 22,
-            fontWeight: 600,
+            borderRadius: 999,
+            padding: "0 26px",
+            minHeight: 52,
+            fontWeight: 700,
+            fontSize: 16,
+            textTransform: "none",
+            gap: 10,
           },
         },
+        variants: [
+          {
+            props: { variant: "contained", color: "primary" },
+            style: {
+              background: p.gradient,
+              color: "#fff",
+              boxShadow: `0 10px 30px -10px ${mode === "dark" ? "#6a5cff" : "#5b3df0"}`,
+              border: "none",
+              "&:hover": {
+                filter: "brightness(1.08)",
+                background: p.gradient,
+              },
+              "& .MuiTypography-root, &": {
+                color: mode === 'dark' ? "#fff !important" : "#0b0d14 !important",
+              },
+            },
+          },
+          {
+            props: { variant: "outlined", color: "secondary" },
+            style: {
+              borderColor: p.line,
+              color: p.ink,
+              backgroundColor: `color-mix(in srgb, ${p.card} 60%, transparent)`,
+              "&:hover": {
+                borderColor: p.b,
+                backgroundColor: `color-mix(in srgb, ${p.card} 80%, transparent)`,
+              },
+            },
+          },
+        ],
       },
       MuiOutlinedInput: {
         styleOverrides: {
