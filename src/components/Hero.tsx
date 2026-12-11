@@ -1,474 +1,314 @@
-import { useEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 import Container from "@mui/material/Container";
-import Stack from "@mui/material/Stack";
-import Chip from "@mui/material/Chip";
 import Typography from "@mui/material/Typography";
 import Button from "@mui/material/Button";
-import Paper from "@mui/material/Paper";
-import type { Theme } from "@mui/material/styles";
-import PhoneIcon from "@mui/icons-material/Phone";
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { tokens } from "../theme/theme";
+import { designTokens } from "../theme/theme";
 import { hero } from "../content/siteContent";
 
-const statusDotSx = {
-  width: 8,
-  height: 8,
-  borderRadius: 9999,
-  backgroundColor: "success.main" as const,
-  boxShadow: (theme: Theme) =>
-    `0 0 0 4px ${
-      theme.palette.mode === "dark"
-        ? "rgba(52,211,153,.18)"
-        : "rgba(5,150,105,.18)"
-    }, 0 0 14px ${
-      theme.palette.mode === "dark" ? "rgba(52,211,153,.75)" : "rgba(5,150,105,.55)"
-    }`,
-};
+const HubSvg = () => {
+  const apps = [
+    {
+      name: "Outlook",
+      c1: "#1a6fd1",
+      c2: "#45a8ff",
+      glyph: '<rect x="-17" y="-12" width="34" height="24" rx="3"/><path d="M-17 -10 L0 4 L17 -10"/>',
+    },
+    {
+      name: "Teams",
+      c1: "#4f53c4",
+      c2: "#8b8ff2",
+      glyph: '<circle cx="-6" cy="-8" r="6"/><circle cx="10" cy="-6" r="4.5"/><path d="M-17 14c0-9 5-12 11-12s11 3 11 12M8 4c5 0 9 3 9 9"/>',
+    },
+    {
+      name: "To Do",
+      c1: "#1f5fc9",
+      c2: "#5ab0ff",
+      glyph: '<path d="M-14 1 L-4 11 L15 -11"/>',
+    },
+    {
+      name: "Power BI",
+      c1: "#d79a00",
+      c2: "#f6cf3a",
+      glyph: '<path d="M-11 14V2M-1 14V-6M9 14V-14"/>',
+    },
+    {
+      name: "SharePoint",
+      c1: "#027d80",
+      c2: "#36c5cf",
+      glyph: '<circle cx="-4" cy="-4" r="10"/><circle cx="7" cy="7" r="7"/>',
+    },
+    {
+      name: "OneNote",
+      c1: "#7319a6",
+      c2: "#b552e6",
+      glyph: '<rect x="-13" y="-17" width="26" height="34" rx="3"/><path d="M-6 8V-8L6 8V-8"/>',
+    },
+  ];
 
-const DashboardCard = () => {
-  const reduceMotion =
-    typeof window !== "undefined" &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cx = 260,
+    cy = 260,
+    R = 178;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const pt = (a: number, r: number) => [
+    (cx + r * Math.cos(rad(a))).toFixed(1),
+    (cy + r * Math.sin(rad(a))).toFixed(1),
+  ];
+
+  let defs = `
+    <marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="var(--mute)"/>
+    </marker>
+    <linearGradient id="hubg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3fb2f2"/><stop offset=".5" stop-color="#6a5cff"/><stop offset="1" stop-color="#c06bf0"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#6a5cff" stop-opacity=".45"/><stop offset="1" stop-color="#6a5cff" stop-opacity="0"/>
+    </radialGradient>
+  `;
+
+  let links = "";
+  let tiles = "";
+
+  apps.forEach((app, k) => {
+    const a = -90 + k * 60;
+    defs += `
+      <linearGradient id="g${k}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="${app.c2}"/><stop offset="1" stop-color="${app.c1}"/>
+      </linearGradient>
+    `;
+
+    const [s1x, s1y] = pt(a + 17, R),
+      [s2x, s2y] = pt(a + 43, R);
+    links += `<path d="M ${s1x} ${s1y} A ${R} ${R} 0 0 1 ${s2x} ${s2y}" fill="none" stroke="var(--line)" stroke-width="2.4" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+
+    const [l1x, l1y] = pt(a, 86),
+      [l2x, l2y] = pt(a, 128);
+    links += `<line x1="${l1x}" y1="${l1y}" x2="${l2x}" y2="${l2y}" stroke="var(--line)" stroke-width="2.2" marker-start="url(#ah)" marker-end="url(#ah)"/>`;
+
+    const [tx, ty] = pt(a, R);
+    const c = Math.cos(rad(a));
+    const anc = Math.abs(c) < 0.1 ? "middle" : c > 0 ? "start" : "end";
+    const [lx, ly0] = pt(a, R + 48);
+    const ly = (parseFloat(ly0) + 5).toFixed(1);
+
+    tiles += `
+      <g transform="translate(${tx} ${ty})">
+        <rect x="-36" y="-36" width="72" height="72" rx="18" fill="url(#g${k})"/>
+        <rect x="-36" y="-36" width="72" height="72" rx="18" fill="#fff" opacity=".12"/>
+        <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${app.glyph}</g>
+      </g>
+      <text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="18" font-weight="700" fill="currentColor">${app.name}</text>
+    `;
+  });
 
   return (
-    <Paper
-      aria-hidden="true"
-      role="img"
-      aria-label="Sample dashboard preview"
-      elevation={0}
+    <Box
       sx={{
-        position: "relative",
-        p: { xs: 2, sm: 3 },
-        borderRadius: 3,
         border: "1px solid",
         borderColor: "divider",
+        borderRadius: "28px",
         backgroundColor: (theme) =>
-          theme.palette.mode === "dark"
-            ? "rgba(255,255,255,.04)"
-            : "#ffffff",
+          theme.palette.mode === "dark" ? "rgba(22, 26, 39, 0.75)" : "rgba(255, 255, 255, 0.75)",
+        p: { xs: 1.2, sm: 2, md: 2.75 },
         boxShadow: (theme) =>
           theme.palette.mode === "dark"
-            ? "0 30px 80px -30px rgba(124,92,255,.55), 0 10px 40px -20px rgba(34,211,238,.35)"
-            : "0 30px 80px -30px rgba(91,61,245,.35), 0 10px 40px -20px rgba(8,145,178,.25)",
-        animation: reduceMotion ? "none" : "floatDash 6s ease-in-out infinite",
-        "@keyframes floatDash": {
-          "0%,100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-8px)" },
-        },
-        backdropFilter: "blur(10px)",
+            ? "0 40px 80px -40px rgba(80,70,220,.55)"
+            : "0 40px 80px -40px rgba(80,70,220,.2)",
       }}
     >
-      <Box sx={{ display: "flex", gap: 0.8, mb: 2.6 }}>
-        {["#ff5f56", "#ffbd2e", "#27c93f"].map((c) => (
-          <Box
-            key={c}
-            sx={{
-              width: 11,
-              height: 11,
-              borderRadius: 9999,
-              backgroundColor: c,
-              opacity: 0.85,
-            }}
-          />
-        ))}
-      </Box>
-
       <Box
+        component="svg"
+        viewBox="-75 0 670 520"
         sx={{
-          display: "grid",
-          gridTemplateColumns: "repeat(3,1fr)",
-          gap: { xs: 1.2, sm: 2 },
-          mb: { xs: 2.4, sm: 3 },
-        }}
-      >
-        {[
-          hero.dashboard.kpiRevenue,
-          hero.dashboard.kpiOrders,
-          hero.dashboard.kpiOnTime,
-        ].map((label, i) => (
-          <Box key={label}>
-            <Box
-              sx={{
-                p: { xs: 1, sm: 1.6 },
-                borderRadius: 2.2,
-                border: "1px solid",
-                borderColor: "divider",
-                backgroundColor: (theme) =>
-                  theme.palette.mode === "dark"
-                    ? "rgba(255,255,255,.025)"
-                    : "rgba(10,20,60,.02)",
-                textAlign: "center",
-              }}
-            >
-              <Typography
-                variant="caption"
-                sx={{
-                  fontSize: { xs: 10, sm: 11.5 },
-                  fontWeight: 600,
-                  color: "text.secondary",
-                  display: "block",
-                  mb: 0.3,
-                }}
-              >
-                {["", "", ""][i]}
-              </Typography>
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: { xs: 12.5, sm: 15 },
-                  fontWeight: 800,
-                  color: "text.primary",
-                  letterSpacing: "-.015em",
-                  lineHeight: 1.15,
-                }}
-              >
-                {label}
-              </Typography>
-            </Box>
-          </Box>
-        ))}
-      </Box>
-
-      <Typography
-        variant="caption"
-        sx={{
+          width: "100%",
+          height: "auto",
           display: "block",
-          mb: 1.2,
-          fontWeight: 700,
-          color: "text.primary",
-          fontSize: { xs: 12, sm: 13.5 },
+          "--mute": (theme: any) => theme.palette.text.secondary,
+          "--line": (theme: any) => theme.palette.divider,
+          "& text": {
+            fontFamily: '"Plus Jakarta Sans", sans-serif',
+            fill: (theme: any) => theme.palette.text.primary,
+          },
         }}
       >
-        {hero.dashboard.chartTitle}
-      </Typography>
-
-      <Box
-        sx={{
-          display: "grid",
-          gridTemplateColumns: `repeat(${hero.dashboard.chartHeights.length},1fr)`,
-          gap: { xs: 0.6, sm: 1 },
-          height: { xs: 90, sm: 120 },
-          alignItems: "flex-end",
-          mb: { xs: 1.4, sm: 2 },
-        }}
-      >
-        {hero.dashboard.chartHeights.map((h, i) => (
-          <Box
-            key={i}
-            sx={{
-              height: `${h}%`,
-              minHeight: 8,
-              borderRadius: 1.4,
-              background: (theme) =>
-                theme.palette.mode === "dark"
-                  ? "linear-gradient(180deg,#7c5cff 0%, #22d3ee 100%)"
-                  : "linear-gradient(180deg,#5b3df5 0%, #0891b2 100%)",
-              boxShadow: (theme) =>
-                `0 6px 20px -8px ${
-                  theme.palette.mode === "dark"
-                    ? "rgba(124,92,255,.55)"
-                    : "rgba(91,61,245,.5)"
-                }`,
-              opacity: 0.92 + (i / hero.dashboard.chartHeights.length) * 0.08,
-              transition: "opacity .3s, transform .3s",
-              "&:hover": { opacity: 1, transform: "translateY(-2px)" },
-            }}
+        <defs dangerouslySetInnerHTML={{ __html: defs }} />
+        <circle cx={cx} cy={cy} r="120" fill="url(#glow)" />
+        <g transform={`translate(${cx} ${cy})`}>
+          <rect
+            x="-64"
+            y="-64"
+            width="128"
+            height="128"
+            rx="36"
+            fill="url(#hubg)"
           />
-        ))}
+          <rect
+            x="-64"
+            y="-64"
+            width="128"
+            height="128"
+            rx="36"
+            fill="#fff"
+            opacity=".1"
+          />
+          <text
+            y="-4"
+            textAnchor="middle"
+            fontSize="17"
+            fontWeight="800"
+            fill="#fff"
+          >
+            Microsoft
+          </text>
+          <text
+            y="22"
+            textAnchor="middle"
+            fontSize="22"
+            fontWeight="800"
+            fill="#fff"
+          >
+            365
+          </text>
+        </g>
+        <Box
+          component="circle"
+          className="spin"
+          cx={cx}
+          cy={cy}
+          r={R + 46}
+          fill="none"
+          stroke="var(--line)"
+          strokeWidth="2"
+          strokeDasharray="2 10"
+          sx={{
+            transformOrigin: `${cx}px ${cy}px`,
+            animation: "spin 60s linear infinite",
+            "@keyframes spin": {
+              to: { transform: "rotate(360deg)" },
+            },
+            "@media (prefers-reduced-motion: reduce)": {
+              animation: "none",
+            },
+          }}
+        />
+        <g dangerouslySetInnerHTML={{ __html: links + tiles }} />
       </Box>
-
-      <Typography
-        variant="caption"
-        sx={{
-          display: "block",
-          textAlign: "center",
-          color: "text.secondary",
-          fontSize: { xs: 11, sm: 12 },
-          fontWeight: 500,
-        }}
-      >
-        {hero.dashboard.caption}
-      </Typography>
-    </Paper>
+    </Box>
   );
 };
 
 const Hero = () => {
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const id = window.setTimeout(() => setVisible(true), 40);
-    return () => window.clearTimeout(id);
-  }, []);
-
   return (
     <Box
-      ref={sectionRef}
-      component="header"
+      component="section"
       id="top"
       sx={{
-        position: "relative",
-        overflow: "hidden",
-        paddingTop: { xs: 8, sm: 10, md: 14 },
-        paddingBottom: { xs: 6, md: 4 },
-        isolation: "isolate",
-        backgroundColor: "background.paper",
-        borderBottom: "1px solid",
-        borderColor: "divider",
+        background: (theme) =>
+          theme.palette.mode === "dark"
+            ? `radial-gradient(60% 70% at 8% 10%, rgba(98, 70, 220, 0.38), transparent 70%), 
+               radial-gradient(50% 70% at 100% 15%, rgba(20, 150, 160, 0.30), transparent 70%), 
+               ${theme.palette.background.default}`
+            : `radial-gradient(60% 70% at 8% 10%, rgba(98, 70, 220, 0.14), transparent 70%), 
+               radial-gradient(50% 70% at 100% 15%, rgba(20, 150, 160, 0.12), transparent 70%), 
+               ${theme.palette.background.default}`,
+        paddingTop: { xs: 6, md: 10 },
+        paddingBottom: { xs: 6, md: 10 },
       }}
     >
-      <Box
-        aria-hidden="true"
-        sx={{
-          position: "absolute",
-          inset: -1,
-          pointerEvents: "none",
-          zIndex: -1,
-          "&::before,&::after": {
-            content: '""',
-            position: "absolute",
-            borderRadius: "50%",
-            filter: "blur(90px)",
-          },
-          "&::before": {
-            top: -120,
-            left: "-8%",
-            width: 480,
-            height: 480,
-            backgroundColor: "primary.main",
-            opacity: (theme) =>
-              theme.palette.mode === "dark"
-                ? tokens.dark.glow
-                : tokens.light.glow,
-          },
-          "&::after": {
-            top: -160,
-            right: "-6%",
-            width: 520,
-            height: 520,
-            backgroundColor: "secondary.main",
-            opacity: (theme) =>
-              theme.palette.mode === "dark"
-                ? tokens.dark.glow * 0.9
-                : tokens.light.glow * 0.9,
-          },
-        }}
-      />
-
       <Container
         maxWidth={false}
         sx={{
-          maxWidth: tokens.design.maxWidth,
-          paddingLeft: `${tokens.design.sidePadding}px`,
-          paddingRight: `${tokens.design.sidePadding}px`,
+          maxWidth: designTokens.maxWidth + designTokens.sidePadding * 2,
+          paddingLeft: `${designTokens.sidePadding}px`,
+          paddingRight: `${designTokens.sidePadding}px`,
         }}
       >
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: {
-              xs: "1fr",
-              md: "1.1fr 1fr",
-            },
-            gap: { xs: 6, md: 6 },
+            gridTemplateColumns: { xs: "1fr", md: "1.05fr 1fr" },
+            gap: { xs: 4, md: 8 },
             alignItems: "center",
           }}
         >
           <Box>
-            <Stack
-              spacing={{ xs: 2.6, sm: 3.2 }}
+            <Typography
+              variant="h1"
               sx={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? "translateY(0)" : "translateY(8px)",
-                transition: "opacity .7s ease, transform .7s ease",
-                transitionDelay: "40ms",
+                mb: 3,
+                "& span": {
+                  background: (theme: any) => theme.palette.primary.gradient,
+                  WebkitBackgroundClip: "text",
+                  backgroundClip: "text",
+                  color: "transparent",
+                },
               }}
             >
-              <Chip
-                label={
-                  <Box sx={{ display: "inline-flex", alignItems: "center", gap: 1.1 }}>
-                    <Box sx={statusDotSx} />
-                    <Box
-                      component="span"
-                      sx={{
-                        fontWeight: 700,
-                        fontSize: 13.5,
-                      }}
-                    >
-                      Taking new projects
-                    </Box>
-                  </Box>
-                }
-                size="medium"
+              Your Microsoft 365, set up right{" "}
+              <Box component="span" sx={{ display: "inline" }}>
+                {hero.h1Span}
+              </Box>
+            </Typography>
+            <Typography
+              variant="body1"
+              sx={{
+                fontSize: 17,
+                color: "text.secondary",
+                maxWidth: "66ch",
+                mb: 4,
+              }}
+            >
+              {hero.lead}
+            </Typography>
+            <Box
+              sx={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 2,
+              }}
+            >
+              <Button
+                variant="contained"
+                color="primary"
+                href={hero.primaryHref}
+                endIcon={<ArrowForwardIcon />}
                 sx={{
-                  alignSelf: "flex-start",
-                  height: 36,
-                  px: 0.4,
-                  borderRadius: 9999,
+                  borderRadius: 999,
+                  px: 3.25,
+                  minHeight: 52,
+                }}
+              >
+                {hero.primaryButton}
+              </Button>
+              <Button
+                variant="outlined"
+                href={hero.secondaryHref}
+                sx={{
                   border: "1px solid",
                   borderColor: "divider",
-                  backgroundColor: (theme) =>
-                    theme.palette.mode === "dark"
-                      ? "rgba(255,255,255,.04)"
-                      : "#ffffff",
                   color: "text.primary",
-                  backdropFilter: "blur(8px)",
-                  "& .MuiChip-label": { px: 1.5 },
-                }}
-              />
-
-              <Box>
-                <Typography variant="h1" component="h1">
-                  <Box
-                    component="span"
-                    sx={{
-                      display: "block",
-                      color: "text.primary",
-                    }}
-                  >
-                    {hero.h1Line1}
-                  </Box>
-                  <Box
-                    component="span"
-                    sx={{
-                      display: "block",
-                      background: (theme) =>
-                        theme.palette.mode === "dark"
-                          ? "linear-gradient(120deg,#7c5cff 0%,#22d3ee 100%)"
-                          : "linear-gradient(120deg,#5b3df5 0%,#0891b2 100%)",
-                      backgroundClip: "text",
-                      WebkitBackgroundClip: "text",
-                      color: "transparent",
-                      WebkitTextFillColor: "transparent",
-                    }}
-                  >
-                    {hero.h1Line2Gradient}
-                  </Box>
-                </Typography>
-              </Box>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  fontSize: { xs: 16.5, md: 17.5 },
-                  lineHeight: 1.65,
-                  maxWidth: "58ch",
+                  backgroundColor: (theme) =>
+                    `color-mix(in srgb, ${theme.palette.background.paper} 60%, transparent)`,
+                  borderRadius: 999,
+                  fontWeight: 700,
+                  px: 3.25,
+                  minHeight: 52,
+                  textTransform: "none",
+                  fontSize: 16,
+                  "&:hover": {
+                    borderColor: "secondary.main",
+                    backgroundColor: (theme) =>
+                      `color-mix(in srgb, ${theme.palette.background.paper} 80%, transparent)`,
+                  },
                 }}
               >
-                {hero.lead}
-              </Typography>
-
-              <Stack
-                direction={{ xs: "column", sm: "row" }}
-                spacing={{ xs: 1.4, sm: 1.6 }}
-                sx={{
-                  flexWrap: "wrap",
-                }}
-              >
-                <Button
-                  variant="contained"
-                  href={hero.primaryHref}
-                  size="large"
-                  endIcon={<ArrowForwardIcon sx={{ fontSize: 18 }} />}
-                  sx={{
-                    background: (theme) =>
-                      theme.palette.mode === "dark"
-                        ? "linear-gradient(120deg,#7c5cff,#22d3ee)"
-                        : "linear-gradient(120deg,#5b3df5,#0891b2)",
-                    color: "#fff",
-                    px: 3.2,
-                    py: 1.6,
-                    borderRadius: 9999,
-                    fontWeight: 700,
-                    fontSize: 15.5,
-                    letterSpacing: "-.005em",
-                    textShadow: "0 1px 2px rgba(0,0,0,0.3)",
-                    alignSelf: { xs: "stretch", sm: "flex-start" },
-                    boxShadow: (theme) =>
-                      `0 14px 40px -14px ${
-                        theme.palette.mode === "dark"
-                          ? "rgba(124,92,255,.8)"
-                          : "rgba(91,61,245,.6)"
-                      }`,
-                    "&:hover": {
-                      background: (theme) =>
-                        theme.palette.mode === "dark"
-                          ? "linear-gradient(120deg,#6a4aff,#0bb8d1)"
-                          : "linear-gradient(120deg,#4d2ee0,#077a98)",
-                      boxShadow: (theme) =>
-                        `0 18px 46px -12px ${
-                          theme.palette.mode === "dark"
-                            ? "rgba(124,92,255,.92)"
-                            : "rgba(91,61,245,.75)"
-                        }`,
-                      transform: "translateY(-2px)",
-                    },
-                    "&:active": { transform: "translateY(0)" },
-                    transition:
-                      "transform .2s ease, box-shadow .2s ease, background .2s ease",
-                  }}
-                >
-                  {hero.primaryButton}
-                </Button>
-
-                <Button
-                  variant="outlined"
-                  href={hero.secondaryHref}
-                  size="large"
-                  startIcon={<PhoneIcon sx={{ fontSize: 17 }} />}
-                  sx={{
-                    borderRadius: 9999,
-                    px: 3,
-                    py: 1.6,
-                    fontWeight: 700,
-                    fontSize: 15,
-                    border: "1.5px solid",
-                    borderColor: "divider",
-                    color: "text.primary",
-                    backgroundColor: "transparent",
-                    alignSelf: { xs: "stretch", sm: "flex-start" },
-                    "&:hover": {
-                      backgroundColor: "action.hover",
-                      borderColor: (theme) =>
-                        theme.palette.mode === "dark"
-                          ? "rgba(255,255,255,.2)"
-                          : "rgba(0,0,0,.15)",
-                    },
-                    transition: "background-color .2s, border-color .2s",
-                  }}
-                >
-                  {hero.secondaryButton}
-                </Button>
-              </Stack>
-
-              <Typography
-                variant="caption"
-                sx={{
-                  color: "text.secondary",
-                  fontSize: 13,
-                  fontWeight: 500,
-                  mt: 0.2,
-                }}
-              >
-                {hero.eyebrow}
-              </Typography>
-            </Stack>
+                {hero.secondaryButton}
+              </Button>
+            </Box>
           </Box>
-
-          <Box
-            sx={{
-              order: { xs: -1, md: 1 },
-              opacity: visible ? 1 : 0,
-              transform: visible ? "translateY(0)" : "translateY(12px)",
-              transition:
-                "opacity .85s cubic-bezier(.2,.7,.2,1), transform .85s cubic-bezier(.2,.7,.2,1)",
-              transitionDelay: "160ms",
-            }}
-          >
-            <DashboardCard />
+          <Box>
+            <HubSvg />
           </Box>
         </Box>
       </Container>
