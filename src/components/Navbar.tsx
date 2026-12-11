@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Box from "@mui/material/Box";
@@ -7,7 +7,6 @@ import Stack from "@mui/material/Stack";
 import Link from "@mui/material/Link";
 import Button from "@mui/material/Button";
 import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import useMediaQuery from "@mui/material/useMediaQuery";
 import Drawer from "@mui/material/Drawer";
 import List from "@mui/material/List";
@@ -15,13 +14,17 @@ import ListItem from "@mui/material/ListItem";
 import ListItemButton from "@mui/material/ListItemButton";
 import ListItemText from "@mui/material/ListItemText";
 import MenuIcon from "@mui/icons-material/Menu";
+import CloseIcon from "@mui/icons-material/Close";
+import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
+import PhoneIcon from "@mui/icons-material/Phone";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 import LightModeIcon from "@mui/icons-material/LightMode";
-import { tokens } from "../theme/theme";
+import { designTokens } from "../theme/theme";
 import { useColorMode } from "../theme/ColorModeContext";
 import { navbar } from "../content/siteContent";
 import dataviseMark from "../assets/datavise-mark.svg";
 import dataviseMarkLight from "../assets/datavise-mark-light.svg";
+import { Typography } from "@mui/material";
 
 const BrandMark = ({ size = 34 }: { size?: number }) => {
   const { mode } = useColorMode();
@@ -114,180 +117,261 @@ const BrandWordmark = ({
   </Box>
 );
 
-const Navbar = () => {
-  const { mode, toggleColorMode } = useColorMode();
-  const isDesktop = useMediaQuery("(min-width:860px)");
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+const ResourcesMenu = () => {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
   return (
+    <Box ref={containerRef} sx={{ position: "relative" }}>
+      <Button
+        onClick={() => setOpen(!open)}
+        endIcon={
+          <KeyboardArrowDownIcon
+            sx={{
+              transition: "transform .2s",
+              transform: open ? "rotate(180deg)" : "none",
+            }}
+          />
+        }
+        sx={{
+          color: open ? "text.primary" : "text.secondary",
+          fontWeight: 600,
+          px: 1.75,
+          py: 1.25,
+          borderRadius: 2,
+          textTransform: "none",
+          fontSize: 16,
+          "&:hover": { color: "text.primary", backgroundColor: "transparent" },
+        }}
+      >
+        Resources
+      </Button>
+      <Box
+        sx={{
+          position: "absolute",
+          top: "calc(100% + 10px)",
+          right: 0,
+          width: 370,
+          maxWidth: "calc(100vw - 32px)",
+          backgroundColor: "background.paper",
+          border: "1px solid",
+          borderColor: "divider",
+          borderRadius: 1,
+          p: 1,
+          boxShadow: (theme) => theme.palette.mode === 'dark' ? "0 24px 60px -20px rgba(0,0,0,.7)" : "0 24px 60px -20px rgba(0,0,0,.1)",
+          opacity: open ? 1 : 0,
+          visibility: open ? "visible" : "hidden",
+          transform: open ? "none" : "translateY(-6px)",
+          transition: "opacity .18s, transform .18s, visibility .18s",
+          zIndex: 20,
+        }}
+      >
+        {navbar.resources.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            underline="none"
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              p: 1.5,
+              borderRadius: 1,
+              color: "text.primary",
+              transition: "background .2s",
+              pointerEvents: item.disabled ? "none" : "auto",
+              cursor: item.disabled ? "default" : "pointer",
+              "&:hover": {
+                backgroundColor: () =>
+                  `color-mix(in srgb, ${item.color} 12%, transparent)`,
+              },
+            }}
+          >
+            <Box
+              sx={{
+                width: 38,
+                height: 38,
+                p: 1,
+                borderRadius: 1,
+                flexShrink: 0,
+                color: item.color,
+                backgroundColor: `color-mix(in srgb, ${item.color} 16%, transparent)`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {item.label === "Blogs" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/></svg>
+              )}
+              {item.label === "Tools" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-2.5-.5-.5-2.5z"/></svg>
+              )}
+              {item.label === "Newsletters" && (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="22" height="22"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+              )}
+            </Box>
+            <Box sx={{ flexGrow: 1 }}>
+              <Box component="b" sx={{ display: "block", fontSize: 15.5 }}>
+                {item.label}
+              </Box>
+              <Box component="small" sx={{ display: "block", color: "text.secondary", fontSize: 13.5 }}>
+                {item.description}
+              </Box>
+            </Box>
+            {item.disabled && (
+              <Box
+                component="em"
+                sx={{
+                  flexShrink: 0,
+                  ml: "auto",
+                  fontStyle: "normal",
+                  fontSize: 12,
+                  fontWeight: 700,
+                  whiteSpace: "nowrap",
+                  color: item.color,
+                  border: "1px solid",
+                  borderColor: `color-mix(in srgb, ${item.color} 45%, transparent)`,
+                  borderRadius: 1,
+                  px: 1.1,
+                  py: 0.4,
+                }}
+              >
+                Coming soon
+              </Box>
+            )}
+          </Link>
+        ))}
+      </Box>
+    </Box>
+  );
+};
+
+const Navbar = () => {
+  const { mode, toggleColorMode } = useColorMode();
+  const isDesktop = useMediaQuery(`(min-width:${designTokens.breakpoint}px)`);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  return (
     <AppBar
-      component="nav"
       position="sticky"
       elevation={0}
       sx={{
-        height: 66,
-        justifyContent: "center",
-        zIndex: (t) => t.zIndex.appBar,
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
         backgroundColor: (theme) =>
-          scrolled
-            ? theme.palette.mode === "dark"
-              ? "rgba(7,9,15,0.72)"
-              : "rgba(247,248,252,0.78)"
-            : "transparent",
-        backgroundImage: "none",
-        boxShadow: "none",
-        transition: "background-color .2s ease",
+          `color-mix(in srgb, ${theme.palette.background.default} 85%, transparent)`,
+        backdropFilter: "blur(12px)",
         borderBottom: "1px solid",
         borderColor: "divider",
+        top: 0,
+        zIndex: 1100,
       }}
     >
-      <Container
-        maxWidth={false}
-        sx={{
-          maxWidth: tokens.design.maxWidth,
-          paddingLeft: `${tokens.design.sidePadding}px`,
-          paddingRight: `${tokens.design.sidePadding}px`,
-        }}
-      >
-        <Toolbar disableGutters sx={{ minHeight: 66, gap: 2 }}>
+      <Container maxWidth={false} sx={{ maxWidth: designTokens.maxWidth + designTokens.sidePadding * 2 }}>
+        <Toolbar
+          disableGutters
+          sx={{
+            height: 72,
+            display: "flex",
+            justifyContent: "space-between",
+            gap: 2,
+          }}
+        >
           <Link
-            href="#top"
+            href="/"
             underline="none"
-            color="inherit"
             sx={{
-              display: "inline-flex",
+              display: "flex",
               alignItems: "center",
-              gap: 1.6,
-              mr: "auto",
-              fontWeight: 800,
-              fontSize: 18,
-              letterSpacing: "-.02em",
+              gap: 1.5,
               color: "text.primary",
-              "&:hover": { textDecoration: "none" },
             }}
-            aria-label="DataVize IT Consulting home"
           >
             <BrandMark />
             <BrandWordmark />
           </Link>
 
           {isDesktop ? (
-            <Stack
-              direction="row"
-              spacing={0.5}
-              sx={{ alignItems: "center" }}
-            >
+            <Stack direction="row" sx={{ alignItems: "center" }} spacing={0.5}>
               {navbar.links.map((link) => (
-                <Link
-                  key={link.href}
+                <Button
+                  key={link.label}
                   href={link.href}
-                  underline="none"
-                  color="text.primary"
                   sx={{
-                    px: 1.8,
-                    py: 1,
-                    borderRadius: 9999,
-                    fontSize: 14.5,
+                    color: "text.secondary",
                     fontWeight: 600,
-                    opacity: 0.88,
-                    transition: "opacity .2s, background-color .2s",
-                    "&:hover": {
-                      opacity: 1,
-                      backgroundColor: "action.hover",
-                      textDecoration: "none",
-                    },
+                    px: 1.75,
+                    py: 1.25,
+                    borderRadius: 2,
+                    textTransform: "none",
+                    fontSize: 16,
+                    "&:hover": { color: "text.primary", backgroundColor: "transparent" },
                   }}
                 >
                   {link.label}
-                </Link>
+                </Button>
               ))}
+              <ResourcesMenu />
+              <Box sx={{ width: 20 }} />
+              <IconButton onClick={toggleColorMode} sx={{ color: "text.primary", mr: 1 }}>
+                {mode === "dark" ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+              </IconButton>
+              <Button
+                variant="outlined"
+                href={navbar.phoneHref}
+                startIcon={<PhoneIcon sx={{ width: 16, height: 16 }} />}
+                sx={{
+                  borderRadius: 999,
+                  borderColor: "divider",
+                  color: "text.primary",
+                  fontWeight: 700,
+                  px: 2.25,
+                  minHeight: 46,
+                  textTransform: "none",
+                  fontSize: 16,
+                  "&:hover": { borderColor: "secondary.main" },
+                }}
+              >
+                {navbar.phone}
+              </Button>
             </Stack>
           ) : (
-            <Tooltip title="Open menu" placement="bottom">
+            <Stack direction="row" spacing={1} sx={{ alignItems: "center" }}>
+              <IconButton onClick={toggleColorMode} sx={{ color: "text.primary" }}>
+                {mode === "dark" ? <LightModeIcon fontSize="small" /> : <DarkModeIcon fontSize="small" />}
+              </IconButton>
+              <Button
+                variant="outlined"
+                href={navbar.phoneHref}
+                sx={{
+                  borderRadius: 999,
+                  borderColor: "divider",
+                  color: "text.primary",
+                  fontWeight: 700,
+                  px: 2.25,
+                  minHeight: 46,
+                  "&:hover": { borderColor: "secondary.main" },
+                }}
+              >
+                <PhoneIcon sx={{ width: 16, height: 16 }} />
+              </Button>
               <IconButton
                 onClick={() => setDrawerOpen(true)}
-                color="inherit"
-                aria-label="Open navigation menu"
-                sx={{ ml: 0.5 }}
+                sx={{ color: "text.primary" }}
               >
                 <MenuIcon />
               </IconButton>
-            </Tooltip>
+            </Stack>
           )}
-
-          <Stack
-            direction="row"
-            spacing={1}
-            sx={{ alignItems: "center" }}
-          >
-            <Tooltip
-              title={mode === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              placement="bottom"
-            >
-              <IconButton
-                onClick={toggleColorMode}
-                color="inherit"
-                aria-label={
-                  mode === "dark"
-                    ? "Switch to light color mode"
-                    : "Switch to dark color mode"
-                }
-                sx={{
-                  width: 40,
-                  height: 40,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  backgroundColor: "action.hover",
-                  transition: "transform .2s",
-                  "&:hover": {
-                    transform: "rotate(12deg)",
-                    backgroundColor: "action.selected",
-                  },
-                }}
-              >
-                {mode === "dark" ? (
-                  <LightModeIcon fontSize="small" />
-                ) : (
-                  <DarkModeIcon fontSize="small" />
-                )}
-              </IconButton>
-            </Tooltip>
-
-            {isDesktop && (
-              <Button
-                variant="contained"
-                href={navbar.ctaHref}
-                sx={{
-                  background: "#fff",
-                  color: "#071426",
-                  px: 2.6,
-                  py: 1.1,
-                  fontWeight: 700,
-                  fontSize: 14.5,
-                  boxShadow: "0 10px 30px -12px rgba(7,20,38,0.35)",
-                  "&:hover": {
-                    background: "#f3f6fb",
-                    boxShadow: "0 14px 36px -12px rgba(7,20,38,0.45)",
-                    transform: "translateY(-2px)",
-                  },
-                  transition:
-                    "transform .2s ease, box-shadow .2s ease, background .2s ease",
-                }}
-              >
-                {navbar.ctaButton}
-              </Button>
-            )}
-          </Stack>
         </Toolbar>
       </Container>
 
@@ -298,54 +382,84 @@ const Navbar = () => {
         slotProps={{
           paper: {
             sx: {
-              width: "min(86vw, 340px)",
-              borderLeft: "1px solid",
-              borderColor: "divider",
+              width: "100%",
+              maxWidth: 320,
               backgroundColor: "background.default",
-              pt: 2,
             },
           },
         }}
       >
-        <Box sx={{ px: 3, pb: 2, display: "flex", alignItems: "center", gap: 1.6 }}>
-          <BrandMark size={30} />
-          <BrandWordmark fontSize={20} />
+        <Box sx={{ px: 3, pb: 2, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1.6 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1.6 }}>
+            <BrandMark size={30} />
+            <BrandWordmark fontSize={20} />
+          </Box>
+          <IconButton onClick={() => setDrawerOpen(false)}>
+            <CloseIcon />
+          </IconButton>
         </Box>
         <List sx={{ px: 2 }}>
           {navbar.links.map((link) => (
-            <ListItem key={link.href} disablePadding>
+            <ListItem key={link.label} disablePadding>
               <ListItemButton
                 href={link.href}
                 onClick={() => setDrawerOpen(false)}
-                component="a"
-                sx={{
-                  borderRadius: 2.5,
-                  mb: 0.5,
-                  fontWeight: 600,
-                }}
+                sx={{ borderRadius: 2 }}
               >
-                <ListItemText primary={link.label} />
+                <ListItemText
+                  primary={link.label}
+                  slotProps={{
+                    primary: { sx: { fontWeight: 600 } },
+                  }}
+                />
               </ListItemButton>
             </ListItem>
           ))}
-          <ListItem disablePadding sx={{ mt: 2 }}>
-            <Button
-              variant="contained"
-              fullWidth
-              href={navbar.ctaHref}
-              onClick={() => setDrawerOpen(false)}
-              sx={{
-                background: "#fff",
-                color: "#071426",
-                fontWeight: 700,
-                boxShadow: "0 10px 30px -12px rgba(7,20,38,0.35)",
-                "&:hover": {
-                  background: "#f3f6fb",
-                },
-              }}
-            >
-              {navbar.ctaButton}
-            </Button>
+          <ListItem disablePadding>
+            <Box sx={{ py: 1, px: 2, width: "100%" }}>
+              <Typography variant="overline" sx={{ color: "text.secondary", fontWeight: 700 }}>
+                Resources
+              </Typography>
+              {navbar.resources.map((item) => (
+                <ListItemButton
+                  key={item.label}
+                  href={item.href}
+                  disabled={item.disabled}
+                  onClick={() => setDrawerOpen(false)}
+                  sx={{ borderRadius: 2, mt: 0.5 }}
+                >
+                  <ListItemText
+                    primary={
+                      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+                        <Box component="span">{item.label}</Box>
+                        {item.disabled && (
+                          <Box
+                            component="em"
+                            sx={{
+                              fontStyle: "normal",
+                              fontSize: 10,
+                              fontWeight: 700,
+                              color: item.color,
+                              border: "1px solid",
+                              borderColor: `color-mix(in srgb, ${item.color} 45%, transparent)`,
+                              borderRadius: 2,
+                              px: 0.8,
+                              py: 0.2,
+                            }}
+                          >
+                            Coming soon
+                          </Box>
+                        )}
+                      </Box>
+                    }
+                    secondary={item.description}
+                    slotProps={{
+                      primary: { sx: { fontWeight: 600 } },
+                    }}
+                  />
+                </ListItemButton>
+              ))}
+            </Box>
           </ListItem>
         </List>
       </Drawer>
